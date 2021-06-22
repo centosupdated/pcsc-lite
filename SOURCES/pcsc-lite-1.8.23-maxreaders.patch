@@ -6,7 +6,7 @@ diff -up ./src/PCSC/pcsclite.h.in.readers_32 ./src/PCSC/pcsclite.h.in
  #define PCSCLITE_VERSION_NUMBER		"@VERSION@"	/**< Current version */
  /** Maximum readers context (a slot is count as a reader) */
 -#define PCSCLITE_MAX_READERS_CONTEXTS			16
-+#define PCSCLITE_MAX_READERS_CONTEXTS			32
++#define PCSCLITE_MAX_READERS_CONTEXTS			48
  
  #define MAX_READERNAME			128
  
@@ -18,7 +18,7 @@ diff -up ./src/PCSC/pcsclite.h.readers_32 ./src/PCSC/pcsclite.h
  #define PCSCLITE_VERSION_NUMBER		"1.8.23"	/**< Current version */
  /** Maximum readers context (a slot is count as a reader) */
 -#define PCSCLITE_MAX_READERS_CONTEXTS			16
-+#define PCSCLITE_MAX_READERS_CONTEXTS		32	
++#define PCSCLITE_MAX_READERS_CONTEXTS		48	
  
  #define MAX_READERNAME			128
  

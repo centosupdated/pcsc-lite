@@ -2,7 +2,7 @@
 
 Name:           pcsc-lite
 Version:        1.8.23
-Release:        3%{?dist}
+Release:        4.1%{?dist}
 Summary:        PC/SC Lite smart card framework and applications
 
 Group:          System Environment/Daemons
@@ -155,7 +155,16 @@ sed -i 's|^#! /usr/bin/python|#!/usr/bin/python3|' %{buildroot}/usr/bin/pcsc-spy
 
 
 %changelog
-* Fri Aug 25 2018 Bob Relyea <rrelyea@redhat.com> - 1.8.23-3
+* Thu Jun 17 2021 Bob Relyea <rrelyea@redhat.com> - 1.8.23-4.1
+- rebuild to retrigger gating
+
+* Thu Jun 17 2021 Bob Relyea <rrelyea@redhat.com> - 1.8.23-4
+- Update max readers to 48
+
+* Fri May 10 2019 Bob Relyea <rrelyea@redhat.com> - 1.8.23-3.1
+- test gating.
+
+* Fri Aug 24 2018 Bob Relyea <rrelyea@redhat.com> - 1.8.23-3
 - Update max readers to 32
 
 * Fri Jun 22 2018 Troy Dawson <tdawson@redhat.com> - 1.8.23-2.1
