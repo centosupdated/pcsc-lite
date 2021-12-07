@@ -1,6 +1,6 @@
 Name:           pcsc-lite
-Version:        1.9.1
-Release:        4%{?dist}
+Version:        1.9.4
+Release:        1%{?dist}
 Summary:        PC/SC Lite smart card framework and applications
 
 License:        BSD
@@ -8,7 +8,6 @@ URL:            https://pcsclite.apdu.fr/
 Source0:        https://pcsclite.apdu.fr/files/%{name}-%{version}.tar.bz2
 Source1:        https://pcsclite.apdu.fr/files/%{name}-%{version}.tar.bz2.asc
 Source2:	gpgkey-F5E11B9FFE911146F41D953D78A1B4DFE8F9C57E.gpg
-Source3:	org.debian.pcsc-lite.policy
 Patch1:		pcsc-lite-1.9.1-maxreaders.patch
 
 BuildRequires: make
@@ -95,10 +94,6 @@ pathfix.py -pni "%{__python3} %{py3_shbang_opts}" src/spy/pcsc-spy
 
 %install
 %make_install
-rm -f $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/org.debian.pcsc-lite.policy
-
-mkdir -p $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/
-install -p -m 644 %{SOURCE3} $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/
 
 # Create empty directories
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/reader.conf.d
@@ -160,6 +155,10 @@ fi
 
 
 %changelog
+* Thu Nov 18 2021 Jakub Jelen <jjelen@redhat.com> - 1.9.4-1
+- Rebase to current version from Fedora (#2017828)
+- Use of upstrea polkit policy preventing unneeded prompts
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.9.1-4
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
