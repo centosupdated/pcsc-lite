@@ -1,19 +1,17 @@
-%global upstream_build 4235
-
 Name:           pcsc-lite
-Version:        1.8.23
-Release:        4.1%{?dist}
+Version:        1.9.5
+Release:        1%{?dist}
 Summary:        PC/SC Lite smart card framework and applications
 
 Group:          System Environment/Daemons
 License:        BSD
-URL:            http://pcsclite.alioth.debian.org/
-Source0:        https://alioth.debian.org/frs/download.php/file/%{upstream_build}/%{name}-%{version}.tar.bz2
-Source1:	https://alioth.debian.org/frs/download.php/file/%{upstream_build}/%{name}-%{version}.tar.bz2.asc
+URL:            https://pcsclite.apdu.fr/
+Source0:        https://pcsclite.apdu.fr/files/%{name}-%{version}.tar.bz2
+Source1:        https://pcsclite.apdu.fr/files/%{name}-%{version}.tar.bz2.asc
 Source2:	gpgkey-F5E11B9FFE911146F41D953D78A1B4DFE8F9C57E.gpg
-Source3:	org.debian.pcsc-lite.policy
 Patch1:		pcsc-lite-1.8.23-maxreaders.patch
 
+BuildRequires:  make
 BuildRequires:  doxygen
 BuildRequires:  graphviz
 BuildRequires:  systemd-devel
@@ -23,6 +21,8 @@ BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  gettext-devel
 BuildRequires:  libtool
+BuildRequires:  gnupg2
+BuildRequires:  gcc
 
 Requires(post): systemd
 Requires(preun): systemd
@@ -31,6 +31,8 @@ Requires:       pcsc-ifd-handler
 Requires:       %{name}-libs = %{version}-%{release}
 Requires:       polkit
 Recommends:     pcsc-lite-ccid
+# This is bundled in upstream without simple way to remove
+Provides:       bundled(simclist) = 1.6
 
 
 %description
@@ -86,16 +88,11 @@ done
   --disable-static \
   --enable-polkit \
   --enable-usbdropdir=%{_libdir}/pcsc/drivers
-make %{?_smp_mflags}
+%make_build
 doxygen doc/doxygen.conf ; rm -f doc/api/*.{map,md5}
 
-
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
-rm -f $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/org.debian.pcsc-lite.policy
-
-mkdir -p $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/
-install -p -m 644 %{SOURCE3} $RPM_BUILD_ROOT%{_datadir}/polkit-1/actions/
+%make_install
 
 # Create empty directories
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/reader.conf.d
@@ -104,14 +101,17 @@ mkdir -p $RPM_BUILD_ROOT%{_localstatedir}/run/pcscd
 
 rm $RPM_BUILD_ROOT%{_libdir}/*.la
 
-# Remove documentation installed in a wrong directory
-rm $RPM_BUILD_ROOT%{_docdir}/pcsc-lite/README.DAEMON
-
-# Fix python shebangs
-sed -i 's|^#! /usr/bin/python|#!/usr/bin/python3|' %{buildroot}/usr/bin/pcsc-spy
-
 %post
 %systemd_post pcscd.socket pcscd.service
+# If install, test if pcscd socket is enabled.
+# If enabled, then attempt to start it. This will silently fail
+# in chroots or other environments where services aren't expected
+# to be started.
+if [ $1 -eq 1 ] ; then
+   if systemctl -q is-enabled pcscd.socket > /dev/null 2>&1 ; then
+      systemctl start pcscd.socket > /dev/null 2>&1 || :
+   fi
+fi
 
 %preun
 %systemd_preun pcscd.socket pcscd.service
@@ -125,7 +125,7 @@ sed -i 's|^#! /usr/bin/python|#!/usr/bin/python3|' %{buildroot}/usr/bin/pcsc-spy
 
 
 %files
-%doc AUTHORS ChangeLog DRIVERS HELP README SECURITY TODO
+%doc AUTHORS ChangeLog HELP README SECURITY TODO
 %doc doc/README.polkit
 %dir %{_sysconfdir}/reader.conf.d/
 %{_unitdir}/pcscd.service
@@ -155,6 +155,10 @@ sed -i 's|^#! /usr/bin/python|#!/usr/bin/python3|' %{buildroot}/usr/bin/pcsc-spy
 
 
 %changelog
+* Fri Jan 07 2022 Jakub Jelen <jjelen@redhat.com> - 1.9.5-1
+- Rebase to 1.9.5 version to address race conditions (#2014641)
+- Drop dowstream polkit policy to avoid repeated authentication requests in remote sessions (#1928154)
+
 * Thu Jun 17 2021 Bob Relyea <rrelyea@redhat.com> - 1.8.23-4.1
 - rebuild to retrigger gating
 
